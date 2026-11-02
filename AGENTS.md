@@ -29,8 +29,8 @@ or anything realtime where several clients need to agree on state changing many
 times a second.
 
 PUBLIC repo, MIT licensed, and PUBLISHED TO NPM as `tickroom`
-(`npm install tickroom ioredis`). `package.json` says 1.4.0 and this tree IS
-1.4.0: `CHANGELOG.md` is the record of what each release carries; its "Migrating from 0.3" list is still the break-by-break
+(`npm install tickroom ioredis`). `package.json` says 1.4.1 and this tree IS
+1.4.1: `CHANGELOG.md` is the record of what each release carries; its "Migrating from 0.3" list is still the break-by-break
 guide for anyone coming off the 0.x line.
 
 RELEASES GO OUT FROM A VERSION TAG through `.github/workflows/release.yml`
@@ -367,10 +367,10 @@ where the bench page lives now.
 
 ## Status
 
-On the 1.4.0 tree: `test:unit` **1232 across 34 files** (Redis pointed at an
-unused port), `test:integration` **1280 across 43** (Redis on 6399),
+On the 1.4.1 tree: `test:unit` **1233 across 34 files** (Redis pointed at an
+unused port), `test:integration` **1281 across 43** (Redis on 6399),
 `test:measure` **16 across 4** (not re-run since it was last touched), `npm test`
-**1296 across 47**; typecheck and build clean. PUBLISHED to npm and measured on a
+**1297 across 47**; typecheck and build clean. PUBLISHED to npm and measured on a
 real Vercel deployment (`docs/VERIFICATION.md`), never yet under production
 traffic. Long runs happen on the fw13 server. IF YOU ARE UPDATING STATUS, UPDATE
 EVERY PLACE THAT STATES IT, here and in

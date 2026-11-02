@@ -126,6 +126,16 @@ export interface LockstepOptions<TState, TSnap, TInput> {
   initial?: Pose | undefined;
   /** Reconciles at or below this error are left out of `reconciles`. Defaults to 0, which lists every reconcile that was not exact. */
   reconcileThreshold?: number | undefined;
+  /**
+   * Iterations (1-based, as `ticks` counts them) on which the client's frame
+   * does not run: a hitch, a busy GPU. Snapshots still arrive and reconcile,
+   * because a page's socket callback runs between frames, but the counter and
+   * the entity stand still, and the first frame after catches up in one jump.
+   * A stall longer than `lead + delay - 2` lets a snapshot overtake the newest
+   * stamp, which no steady run produces. The server starves the ticks the
+   * stall left unstamped. Defaults to none.
+   */
+  stalls?: readonly number[] | undefined;
 }
 
 /** One reconcile as it happened: the arriving snapshot's tick and the error it reported before the offset absorbed it. */
@@ -217,6 +227,7 @@ export function runLockstep<TState, TSnap, TInput>(opts: LockstepOptions<TState,
   const initial: Pose = opts.initial ?? { x: 0, y: 0 };
   const threshold = opts.reconcileThreshold ?? 0;
   const decodeInput = opts.decodeInput ?? decodeInputAuto;
+  const stalls = new Set(opts.stalls ?? []);
 
   // ---------------------------------------------------------------------
   // The server.
@@ -290,9 +301,12 @@ export function runLockstep<TState, TSnap, TInput>(opts: LockstepOptions<TState,
     }
 
     // --- the client's frame ---
-    tick.anchorTo(clientTick);
+    const stalled = stalls.has(k);
     const clientBefore = entity.pose;
-    entity.advance(opts.input(tick.value), dt);
+    if (!stalled) {
+      tick.anchorTo(clientTick);
+      entity.advance(opts.input(tick.value), dt);
+    }
     const clientAfter = entity.pose;
 
     // --- the wire up, and the ticker's arrival pass ---
@@ -345,7 +359,7 @@ export function runLockstep<TState, TSnap, TInput>(opts: LockstepOptions<TState,
 
     const serverAfter = opts.ownPose(opts.decode(bytes)) ?? prevServer;
     trace.push({ tick: label, server: serverAfter, client: clientAfter });
-    if (moved(prevServer, serverAfter) && !moved(clientBefore, clientAfter)) pinned.push({ tick: label });
+    if (!stalled && moved(prevServer, serverAfter) && !moved(clientBefore, clientAfter)) pinned.push({ tick: label });
     prevServer = serverAfter;
   }
 

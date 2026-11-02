@@ -323,6 +323,38 @@ function beltBase(): Omit<LockstepOptions<BeltState, BeltSnapshot, DefaultInput>
   };
 }
 
+describe('a stalled client: a snapshot that overtakes the newest stamp', () => {
+  // A STEADY RUN NEVER PRODUCES THIS TIMING. The newest stamp leads the
+  // arriving snapshot by `lead + delay - 2` ticks on every frame, so only a
+  // client frame that does not run (a hitch, a busy GPU) while snapshots keep
+  // arriving lets one land past it. With nothing past `snapTick` to replay the
+  // prediction adopts the server's pose for that tick, and the mark has to
+  // move with it: left behind, the catch-up stamped that pose as an earlier
+  // tick, one tick of travel per tick of overtake, which on a seat bound to a
+  // moving car was a 1.64 m throw out through its side.
+  const LEAD = 3;
+  const DELAY = 2;
+  const STALLS = [6, 7, 8, 9, 10];
+  const AHEAD = (LEAD - 1) * STEP;
+
+  it('re-seats the mark, so every reconcile after the stall is exact and the lead comes back whole', () => {
+    const report = runLockstep({ ...base(goodStep), lead: LEAD, delay: DELAY, ticks: 18, stalls: STALLS });
+
+    // The stall itself is honest error: the prediction stood still while the
+    // server walked on, one tick of travel behind per snapshot it overtook.
+    expect(report.reconciles).toEqual([
+      { tick: 8, error: STEP },
+      { tick: 9, error: STEP },
+    ]);
+    const resumed = STALLS[STALLS.length - 1]!;
+    for (const frame of report.trace.slice(resumed)) {
+      expect(frame.client.y - frame.server.y, `tick ${frame.tick}: client ahead of server`).toBe(AHEAD);
+    }
+    expect(report.trace[STALLS[0]! - 2]!.client.y - report.trace[STALLS[0]! - 2]!.server.y).toBe(AHEAD);
+    expect(report.pinned).toEqual([]);
+  });
+});
+
 describe('the startup gap: connecting while the world carries the player', () => {
   const BELT_LEADS = [1, 2, 3, 5, 8];
   const BELT_DELAYS = [0, 2, 4];

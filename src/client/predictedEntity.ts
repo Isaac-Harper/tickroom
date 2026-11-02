@@ -830,6 +830,21 @@ export class PredictedEntity<TInput> {
     // difference.
     for (const p of this.spec) p.pose = shifted(p.pose, dx, dy, dh);
     this.curr = replayed;
+    // A SNAPSHOT THAT OVERTOOK THE NEWEST STAMP moves the mark up to it. A
+    // client that fell behind (a hitch, a busy GPU) has no record past
+    // `snapTick` to replay, so `curr` is now the pose after `snapTick`, and a
+    // mark left below it had the next stamp step that pose as an earlier
+    // tick: a step that reads the tick (a seat on a moving car) lost its
+    // context and threw a seated rider 1.64 m out through the car's side.
+    // The covered records are dropped, since the server has already applied
+    // every tick they name.
+    if (!restarted && this.lastStamped >= 0 && snapTick > this.lastStamped) {
+      this.lastStamped = snapTick;
+      this.setPose(snapTick, { ...replayed });
+      let n = 0;
+      while (n < this.records.length && this.records[n]!.targetTick <= snapTick) n++;
+      this.records.splice(0, n);
+    }
     // SNAP, DELIBERATELY, IN THE CASES A GLIDE IS THE WRONG ANSWER: the
     // first confirmation, where `curr` was a guess at the spawn (and the
     // first of a new epoch, where it is the old epoch's guess), and a count

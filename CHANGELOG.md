@@ -5,6 +5,29 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-11-02
+
+A snapshot that overtakes the client's newest stamp no longer leaves the
+prediction one tick out of step with its own pose.
+
+### Fixed
+
+- `PredictedEntity.reconcile` moves the stamping mark up to `snapTick` when a
+  snapshot reaches or passes the newest stamp, and drops the records it covers.
+  A client that fell behind (a hitch, a busy GPU) has no record past `snapTick`
+  to replay, so it adopted the server's pose for `snapTick` but left the mark
+  below it, and the next `advance` stepped that pose as an earlier tick. A step
+  that reads the tick lost its context: on a seat bound to a moving car the
+  rider lost the seat and was pushed out through the car's side, measured at
+  1.64m just after a stop and 1.67m at speed, in 2 of 5 runs on a loaded
+  machine, until the next snapshot put the rider back.
+
+### Added
+
+- `runLockstep` takes `stalls`, the iterations on which the client's frame does
+  not run while snapshots keep arriving. No steady run lets a snapshot overtake
+  the newest stamp; a stall longer than `lead + delay - 2` does.
+
 ## [1.4.0] - 2026-10-27
 
 A planned handoff on Vercel no longer degrades to a cold start every fourth

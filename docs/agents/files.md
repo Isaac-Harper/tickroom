@@ -385,7 +385,7 @@ values, and the invariants below for the rules.
   `ensureTicker` guard the example hand-rolls.
 - `src/testing/lockstep.ts` - the whole of `tickroom/testing`. `runLockstep` runs a
   host's own `RoomRuntime` and its own `predict.step` against each other with a
-  modelled `lead` and `delay`, through the host's own `encode`/`decode` so the
+  modelled `lead` and `delay` (and `stalls`, client frames that do not run), through the host's own `encode`/`decode` so the
   client reads WIRE-QUANTISED poses (options MIRROR `predict`); `sweepLockstep`
   does it per lead/delay combination, reporting `maxError`, `reconciles`, `snaps`,
   `stamped`, `trace` and `pinned`. IT EXISTS FOR THE ONE DIVERGENCE NO CHECK INSIDE
