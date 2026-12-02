@@ -9,7 +9,7 @@
 # runs where the host could not measure at all as loud skips rather than red.
 #
 # The numbers quoted in the docs do NOT come from here. They come from
-# `npm run test:measure` on a quiet, dedicated machine.
+# `pnpm run test:measure` on a quiet, dedicated machine.
 name: nightly measurements
 
 on:
@@ -53,12 +53,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Measurement tier
         id: measure
@@ -78,7 +81,7 @@ jobs:
         # themselves (the `[measured]` lines), so the log IS the result.
         run: |
           set -o pipefail
-          npm run test:measure 2>&1 | tee measure.log
+          pnpm run test:measure 2>&1 | tee measure.log
 
       - name: Upload the measurement log
         # Always, including after a failed or skipped run: a run where the host

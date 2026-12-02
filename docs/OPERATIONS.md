@@ -150,7 +150,7 @@ reporting only, uploading its log as an artifact and blocking nothing) and by
 hand on a quiet machine.
 
 The package also installs as a git dependency, which is what
-`"prepare": "npm run build"` exists for: `dist/` is gitignored and every
+`"prepare": "pnpm run build"` exists for: `dist/` is gitignored and every
 `exports` path points into it, so without the hook a `github:` install resolves
 to a package with no code in it. Publishing to npm did not retire the hook,
 because `npm publish` runs it too.

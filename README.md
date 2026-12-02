@@ -227,10 +227,10 @@ handoff budgets, is [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 ## Verification
 
 ```bash
-npm run test:unit          # NO services at all
-npm run test:integration   # the same architecture on a real Redis
-npm run test:measure       # wall-clock numbers, quiet machine only
-npm test                   # all three
+pnpm run test:unit          # NO services at all
+pnpm run test:integration   # the same architecture on a real Redis
+pnpm run test:measure       # wall-clock numbers, quiet machine only
+pnpm test                   # all three
 ```
 
 Beyond green, every guard is checked by **mutation**: broken on purpose, with the

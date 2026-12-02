@@ -23,7 +23,7 @@ import { defineConfig } from 'vitest/config';
 // because one list of globs in one place is the thing a future file has to be
 // added to, and three files is three chances to add it to two of them. The npm
 // scripts set the var (`test:unit`, `test:integration`, `test:measure`); with
-// it unset this is the whole suite, which is what `npm test` runs and what a
+// it unset this is the whole suite, which is what `pnpm test` runs and what a
 // developer runs.
 
 /** No services at all. Must pass with nothing listening anywhere, which is the claim `tests/memory.test.ts` exists to check. */
@@ -69,7 +69,7 @@ export const MEASUREMENT = [
 ];
 
 /**
- * Unset means everything, which is `npm test`: the whole suite, exactly the
+ * Unset means everything, which is `pnpm test`: the whole suite, exactly the
  * glob this file has always carried. It stays a CATCH-ALL rather than the
  * concatenation of the three tiers on purpose, so a thirteenth file under
  * `tests/` runs somewhere from the moment it is written. It still has to be
@@ -77,7 +77,7 @@ export const MEASUREMENT = [
  * classification table in AGENTS.md to be findable. `tests/tiers.test.ts`
  * fails the unit tier when a file under `tests/` is in no tier or in two,
  * because a branch written in parallel with the tiering left exactly one
- * file (`depth.redis.test.ts`) running under `npm test` and under no gate.
+ * file (`depth.redis.test.ts`) running under `pnpm test` and under no gate.
  */
 const ALL = ['src/**/*.test.ts', 'tests/**/*.test.ts', 'examples/**/*.test.ts'];
 

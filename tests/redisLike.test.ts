@@ -29,7 +29,7 @@ d('RedisLike / a real ioredis client, no adapter', () => {
     // RedisLike` anywhere on this line. If ioredis's real type declarations
     // ever stopped satisfying RedisLike structurally (a method signature
     // narrowed, an overload removed), this file would fail to type-check
-    // and `npx tsc --noEmit` would catch it, which is a stronger guarantee
+    // and `pnpm exec tsc --noEmit` would catch it, which is a stronger guarantee
     // than any runtime assertion below could give for the STRUCTURAL half
     // of the claim. The runtime calls that follow prove the other half:
     // that the methods do not just type-check, they actually work.

@@ -20,7 +20,7 @@ export const TEST_REDIS_URL = process.env.TICKROOM_TEST_REDIS_URL ?? 'redis://12
  * FAIL", because those are the right answer in opposite environments and the
  * skip is otherwise indistinguishable from a pass.
  *
- * Skipping is correct on a laptop: `npx vitest run` has to stay green with no
+ * Skipping is correct on a laptop: `pnpm exec vitest run` has to stay green with no
  * services, which is the whole reason the probe exists. It is exactly wrong in
  * CI, where the job's ENTIRE purpose is to run these thirteen files against the
  * Redis service container. A misnamed service, a wrong port, a container that
@@ -39,7 +39,7 @@ const PROBE_TIMEOUT_MS = 1000;
 /**
  * One-shot "is there a Redis at this URL" check. Must return `false` FAST
  * and never throw or hang, because the whole point of gating on it is that
- * `npx vitest run` (no env var, possibly no Redis anywhere) stays green. A
+ * `pnpm exec vitest run` (no env var, possibly no Redis anywhere) stays green. A
  * lazy connection with `retryStrategy: () => null` and `maxRetriesPerRequest:
  * 0` means exactly one connection attempt: no reconnect ladder, no retry
  * queue building up behind a command that will never complete.

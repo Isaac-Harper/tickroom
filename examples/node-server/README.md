@@ -11,12 +11,12 @@ laptop.
 
 ```bash
 redis-server --port 6399 --save '' --appendonly no --daemonize yes
-REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 npm run example:node
+REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 pnpm run example:node
 ```
 
-That is the whole thing. `npm run example:node` is `tsx examples/node-server/server.ts`,
+That is the whole thing. `pnpm run example:node` is `tsx examples/node-server/server.ts`,
 and `tsx` is a devDependency of this repo, so there is nothing to install beyond
-`npm install`.
+`pnpm install`.
 
 You should see, immediately:
 
@@ -122,7 +122,7 @@ declaration a contravariantly-checked property can carry that every real
 implementation satisfies.
 
 ```ts
-// headless.ts, run with: npx tsx headless.ts
+// headless.ts, run with: pnpm exec tsx headless.ts
 import { RoomConnection, type SessionInfo } from 'tickroom/client';
 // import WebSocket from 'ws';   // or use the global, on Node 22+
 
@@ -181,7 +181,7 @@ demonstrates the handoff roughly twice an hour. Shorten it:
 
 ```bash
 REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 \
-  TICKER_MAX_RUN_MS=8000 STANDBY_MS=8000 npm run example:node
+  TICKER_MAX_RUN_MS=8000 STANDBY_MS=8000 pnpm run example:node
 ```
 
 Point the headless client at it and every eight seconds the ticker exits, the
@@ -230,7 +230,7 @@ the swap runs on a schedule you can watch:
 
 ```bash
 REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 \
-  RELAY_LIFETIME_MS=15000 npm run example:node
+  RELAY_LIFETIME_MS=15000 pnpm run example:node
 ```
 
 The relay announces `relay-expiring` five seconds ahead of that cap, the client

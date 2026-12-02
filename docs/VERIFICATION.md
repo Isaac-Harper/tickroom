@@ -22,11 +22,11 @@ mean anything. The per-tier counts on the current tree are in
 [`AGENTS.md`](../AGENTS.md#status).
 
 ```bash
-npm run test:unit              # NO services at all
+pnpm run test:unit              # NO services at all
 redis-server --port 6399 --save '' --appendonly no --daemonize yes
-npm run test:integration       # the same architecture on a real Redis
-npm run test:measure           # wall-clock numbers, quiet machine only
-npm test                       # all three
+pnpm run test:integration       # the same architecture on a real Redis
+pnpm run test:measure           # wall-clock numbers, quiet machine only
+pnpm test                       # all three
 ```
 
 | tier | what it is | needs | where it runs |
@@ -42,13 +42,13 @@ anywhere, which is the promise
 `createMemoryRedis` makes to a consumer who never stands up a Redis, and
 `tests/memory.test.ts` is the file that checks it. `test:integration` and
 `test:measure` set `TICKROOM_REQUIRE_REDIS=1`, so an unreachable Redis fails
-loudly instead of skipping to a green exit that asserted nothing. `npx tsc
+loudly instead of skipping to a green exit that asserted nothing. `pnpm exec tsc
 --noEmit` is clean repo-wide including `examples/`.
 
 **The measurement tier is not on the release gate, on purpose.** Its bounds are
 readings, not tolerances, and a shared CI runner cannot take a reading (why, and
 what it cost, is in [`OPERATIONS.md`](OPERATIONS.md#cutting-a-release)). Every
-number quoted below comes from `npm run test:measure` on a quiet machine. A few
+number quoted below comes from `pnpm run test:measure` on a quiet machine. A few
 wall-clock cases still sit inside otherwise deterministic files
 (`tests/ticker.redis.test.ts`, `tests/faults.redis.test.ts`); those are gated on
 a timer-jitter probe (`tests/helpers/jitter.ts`) and **skip loudly**, naming the

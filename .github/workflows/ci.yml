@@ -29,33 +29,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
+
       - uses: actions/setup-node@v4
         with:
           # `engines` says >=20; 22 is the active LTS and is what the numbers in
           # AGENTS.md were measured on. Pinned rather than floating, so a Node
           # release cannot turn a green branch red overnight with no commit.
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
-      # `npm ci` triggers the `prepare` script, so this step also proves the
+      # `pnpm install --frozen-lockfile` triggers the `prepare` script, so this step also proves the
       # git-dependency install path a consumer takes actually builds. If the
       # build is broken, install fails here rather than in the consumer's repo.
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: pnpm exec tsc --noEmit
 
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
 
       # NO REDIS SERVICE ON THIS JOB, ON PURPOSE. The unit tier must pass with
       # nothing listening anywhere, and the only way to keep that true is to run
       # it somewhere nothing is listening.
       - name: Unit tier
-        run: npm run test:unit
+        run: pnpm run test:unit
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
   integration:
     name: integration tier (real Redis)
@@ -83,18 +86,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: pnpm exec tsc --noEmit
 
       - name: Integration tier
         env:
@@ -102,9 +108,9 @@ jobs:
           # THE FLAG THAT STOPS THIS JOB PASSING VACUOUSLY. The suite skips
           # cleanly when Redis is unreachable, which is right on a laptop and
           # wrong here: a misnamed service or a wrong port would otherwise
-          # produce a green job that ran no assertions at all. The `npm run
+          # produce a green job that ran no assertions at all. The `pnpm run
           # test:integration` script sets it too; it is repeated here so the
           # job's own file states the requirement rather than inheriting it
           # silently from a script somebody could edit. See tests/helpers/env.ts.
           TICKROOM_REQUIRE_REDIS: '1'
-        run: npm run test:integration
+        run: pnpm run test:integration

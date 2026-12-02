@@ -1,4 +1,4 @@
-// EVERY FILE UNDER `tests/` IS IN EXACTLY ONE TIER. The catch-all `npm test`
+// EVERY FILE UNDER `tests/` IS IN EXACTLY ONE TIER. The catch-all `pnpm test`
 // glob runs a new file from the moment it exists, which is what hides the
 // mistake this guards against: a file that is in no tier runs for a developer
 // and never for a gate. Measured once, on the day the tiers landed: a branch

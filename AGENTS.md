@@ -100,7 +100,7 @@ src/testing/   the lockstep harness a host runs against its OWN step. drives
 `package.json` `exports` carries one subpath per public entry point: `.`,
 `./core`, `./server`, `./server/memoryRedis`, `./client`, `./codec`,
 `./adapters/vercel`, `./adapters/node` and `./testing`. `dist/` is gitignored
-and every one of them points into it, which is what `"prepare": "npm run build"`
+and every one of them points into it, which is what `"prepare": "pnpm run build"`
 exists for.
 
 THE CONTRACT IS `src/core/types.ts`. `RoomRuntime<TState, TEvent>` is the interface
@@ -427,7 +427,7 @@ values, and the invariants below for the rules.
   adds a `decode` option, defaulting to the inline JSON decoder, because this
   example's wire IS the JSON `sim.ts` publishes.
 - `examples/node-server/README.md` - the operating manual for the plain Node host:
-  `npm run example:node`, six env knobs, the session endpoint and socket URL
+  `pnpm run example:node`, six env knobs, the session endpoint and socket URL
   shapes, a headless Node client, and recipes for watching a planned handoff and
   the relay's warm swap. It wires `onBadInput` and `onRateDrop` into per-socket
   counters flushed on a cadence, the shape every host should copy.
@@ -481,7 +481,7 @@ Rules. The trap each one guards against is often a gotcha below.
 - `src/core/` stays pure: no Redis, no sockets, no platform imports, no clock
   reads, ever. ENFORCED rather than asserted, by `src/client/bundling.test.ts`,
   because NOTHING IN A NORMAL GATE SEES A NODE BUILTIN REACHABLE FROM `core/`:
-  `tsc`, `vitest` and `npm run build` all run in Node, where `node:zlib`
+  `tsc`, `vitest` and `pnpm run build` all run in Node, where `node:zlib`
   resolves fine, and the failure appears only when a consumer bundles for the
   browser, where it is a HARD ERROR. Tree shaking does not save you (the old
   gzip module ran `promisify(gzipCb)` at module scope). The fix is to MOVE the
@@ -1236,14 +1236,14 @@ server-level metric. Measure something you own.
 From the repo root:
 
 ```
-npx tsc --noEmit           # typecheck, must be clean
-npm run lint               # eslint over src, tests, examples, must be clean
-npm run build              # rm -rf dist && tsc -p tsconfig.build.json
-npm run test:unit          # the unit tier, NO services anywhere, green offline
-npm run test:integration   # unit + integration tiers, needs a real Redis
-npm run test:measure       # the measurement tier, real Redis AND a quiet machine
-npm test                   # all 47 files, every tier, what a developer runs
-npm run example:node       # tsx examples/node-server/server.ts, see its README
+pnpm exec tsc --noEmit           # typecheck, must be clean
+pnpm run lint               # eslint over src, tests, examples, must be clean
+pnpm run build              # rm -rf dist && tsc -p tsconfig.build.json
+pnpm run test:unit          # the unit tier, NO services anywhere, green offline
+pnpm run test:integration   # unit + integration tiers, needs a real Redis
+pnpm run test:measure       # the measurement tier, real Redis AND a quiet machine
+pnpm test                   # all 47 files, every tier, what a developer runs
+pnpm run example:node       # tsx examples/node-server/server.ts, see its README
 ```
 
 `.github/workflows/ci.yml` runs the typecheck, the build and `test:unit` with no
@@ -1251,7 +1251,7 @@ services on every push and PR to main, and `test:integration` in a second job
 against a `redis:8` service container on host port 6399. `release.yml` gates on
 build, typecheck and `test:integration` against the SAME service. `nightly.yml`
 runs `test:measure` on a schedule, uploads its log as an artifact, and blocks
-nothing. `npm install` runs `prepare`, hence `build`, so a broken build fails at
+nothing. `pnpm install` runs `prepare`, hence `build`, so a broken build fails at
 install time. `example:node` is not a gate, it is the fastest way to drive a real
 client through a real Redis by hand. The release procedure itself and why the
 gate encodes these two rules are in `docs/OPERATIONS.md`, "Cutting a release".
@@ -1307,13 +1307,13 @@ one that cannot fail.
 
 `test:unit` MUST BE GREEN WITH NOTHING LISTENING, and the way to prove it is to
 point `TICKROOM_TEST_REDIS_URL` at an unused port
-(`TICKROOM_TEST_REDIS_URL=redis://127.0.0.1:6499 npm run test:unit`) rather than
+(`TICKROOM_TEST_REDIS_URL=redis://127.0.0.1:6499 pnpm run test:unit`) rather than
 to trust that nothing was running. The real-Redis files namespace every key per
 run (`itest-{uuid}`) and delete it afterwards, so they never disturb a shared
 instance. Start one with
 `redis-server --port 6399 --save '' --appendonly no --daemonize yes`.
 
-`TICKROOM_SPLITBRAIN_REPS=10 npm run test:measure` IS A LONG FORM, NOT A GATE.
+`TICKROOM_SPLITBRAIN_REPS=10 pnpm run test:measure` IS A LONG FORM, NOT A GATE.
 One rep of `tests/splitbrain.redis.test.ts`'s eight cases is what the nightly
 runs; ten reps is what a quiet machine runs when anything in `lease.ts`, the
 renew cadence or the lease constants moves, because a margin measured once is an
@@ -1363,13 +1363,13 @@ are the package's site.
 ## Status
 
 MEASURED ON THIS TREE, not estimated, PER TIER, on the 1.0.0 commit:
-`npm run test:unit` is **1149 passed across 34 files** with
+`pnpm run test:unit` is **1149 passed across 34 files** with
 `TICKROOM_TEST_REDIS_URL` pointed at an unused port (6499), which is the
-no-services promise proved rather than assumed; `npm run test:integration` is
-**1197 across 43** with a local Redis on 6399; `npm run test:measure` is **16
-across 4** on the same Redis and a quiet laptop; `npm test` is the sum, **1213
-across 47**. `npx tsc --noEmit` is clean repo-wide including `examples/`, and
-`npm run build` emits `dist/` cleanly. Roughly 18,700 lines of source and 28,700
+no-services promise proved rather than assumed; `pnpm run test:integration` is
+**1197 across 43** with a local Redis on 6399; `pnpm run test:measure` is **16
+across 4** on the same Redis and a quiet laptop; `pnpm test` is the sum, **1213
+across 47**. `pnpm exec tsc --noEmit` is clean repo-wide including `examples/`, and
+`pnpm run build` emits `dist/` cleanly. Roughly 18,700 lines of source and 28,700
 of tests. `README.md`, `AGENTS.md` and the five files under `docs/` are the whole
 of the prose.
 

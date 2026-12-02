@@ -410,7 +410,7 @@ export interface MemoryRedisHandle {
  * lease and the checkpoint were already formalities there, because nothing
  * was going to kill it every few minutes, and a Redis beside it buys
  * durability the deployment does not otherwise have. And a LOCAL DEV LOOP:
- * `npm run dev` with no service to start, no port to remember and no state
+ * `pnpm run dev` with no service to start, no port to remember and no state
  * carried between runs. The moment you want two instances, a rolling deploy
  * that keeps rooms alive, or survival of a crash, swap this line for
  * `getRedis()`/`createSubscriber` and change nothing else. That swap is the

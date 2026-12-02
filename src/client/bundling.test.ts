@@ -5,7 +5,7 @@
 // imported one constant from the core barrel, that barrel re-exports the
 // checkpoint module, and the checkpoint module imports `node:zlib` and
 // `node:util` at module scope. Every unit test passed, `tsc --noEmit` was clean,
-// and `npm run build` emitted `dist/` without complaint, because all three run
+// and `pnpm run build` emitted `dist/` without complaint, because all three run
 // in Node where those builtins resolve fine.
 //
 // The failure only appears at the one moment nothing in the repo exercised: a
@@ -47,8 +47,9 @@ function bundleForBrowser(source: string, name: string): { ok: boolean; stderr: 
   writeFileSync(entry, source, 'utf8');
   try {
     execFileSync(
-      'npx',
+      'pnpm',
       [
+        'exec',
         'esbuild',
         entry,
         '--bundle',
@@ -180,8 +181,9 @@ describe('browser bundling', () => {
       );
       try {
         execFileSync(
-          'npx',
+          'pnpm',
           [
+            'exec',
             'esbuild',
             entry,
             '--bundle',

@@ -22,7 +22,7 @@
 //
 // Run (see README.md beside this file for the environment knobs, the session
 // endpoint, the socket URL shape and a headless client to point at it):
-//   REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 npm run example:node
+//   REDIS_URL=redis://127.0.0.1:6399 SESSION_SECRET=dev PORT=3100 pnpm run example:node
 
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';

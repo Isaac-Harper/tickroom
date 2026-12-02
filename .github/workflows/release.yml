@@ -62,6 +62,8 @@ jobs:
       # publishing needs exactly one auth path: the id-token. If a tag fails
       # with a 404, the missing half is the npmjs.com side (the one-time setup
       # above), not this file.
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -70,13 +72,13 @@ jobs:
       # older npm with Node 22, so pin it explicitly rather than hoping.
       - run: npm install -g npm@latest
 
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
 
       # The gates, same as CI. A release must never be the one build nobody
       # checked: a broken publish cannot be un-published and its version number
       # is burned forever.
-      - run: npm run build
-      - run: npm run typecheck
+      - run: pnpm run build
+      - run: pnpm run typecheck
       - name: integration tier, Redis required
         env:
           TICKROOM_TEST_REDIS_URL: redis://127.0.0.1:6399
@@ -84,7 +86,7 @@ jobs:
           # release file states the requirement itself rather than inheriting it
           # from a script somebody could edit. See tests/helpers/env.ts.
           TICKROOM_REQUIRE_REDIS: '1'
-        run: npm run test:integration
+        run: pnpm run test:integration
 
       # The tag and package.json must agree. Without this, `git tag v0.2.0` on a
       # tree still saying 0.1.9 silently republishes nothing useful, or fails
